@@ -144,6 +144,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   defaults; three parallel catalog readers remain the standard CLI mode. Warm
   row caching targets network traffic and round-trip reduction on repeated
   comparisons, without CPU/RSS or cold-run speed guarantees.
+- Updated Core to `15.6.1-neo1`, built on upstream `15.6.1`. The `pg_attver` entry that PostgreSQL 16.16 and 18.7 store in column options is dropped in the catalog query and ignored in project files, so it shows up neither as a column option, nor in the catalog payload, nor in a migration. A table attached or detached with `ALTER TABLE ... ATTACH/DETACH PARTITION` in a project file keeps its row level security, partition key, tablespace, persistence and access method. PostgreSQL catalog worker connections are prepared concurrently, absent column-option arrays are omitted from catalog results, and decoding short strings from the persistent catalog cache avoids an intermediate byte-array copy.
 
 ### Fixed
 
