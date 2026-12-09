@@ -24,19 +24,15 @@ import org.pgcodekeeper.cli.localizations.Messages;
 import org.pgcodekeeper.core.DangerStatement;
 import org.pgcodekeeper.core.api.PgCodeKeeperApi;
 import org.pgcodekeeper.core.utils.FileUtils;
-import org.pgcodekeeper.core.utils.UnixPrintWriter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.io.PrintWriter;
-import java.io.UnsupportedEncodingException;
+import java.io.Writer;
 import java.nio.file.Path;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Set;
-import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 /**
@@ -84,6 +80,14 @@ public final class Application {
      * @return success value
      */
     static boolean process(String[] args) {
+        return process(args, OutputFiles.FILES);
+    }
+
+    /**
+     * @param outputs opens the files the run writes its result to
+     * @return success value
+     */
+    static boolean process(String[] args, OutputFiles.Opener outputs) {
 
         CliArgs arguments = new CliArgs();
         try {
@@ -97,14 +101,14 @@ public final class Application {
 
             return switch (arguments.getMode()) {
                 case PARSE -> parse(arguments);
-                case GRAPH -> graph(arguments);
-                case BATCH -> batchDiff(arguments);
+                case GRAPH -> graph(arguments, outputs);
+                case BATCH -> batchDiff(arguments, outputs);
                 default -> {
                     if (arguments.getOldSrc() == null || arguments.getNewSrc() == null) {
                         // clear cache
                         yield true;
                     }
-                    yield diff(arguments);
+                    yield diff(arguments, outputs);
                 }
             };
         } catch (CmdLineException ex) {
@@ -138,9 +142,9 @@ public final class Application {
                 arguments.isPgRoutineBodyHashFirst()));
     }
 
-    private static boolean diff(CliArgs arguments)
+    private static boolean diff(CliArgs arguments, OutputFiles.Opener outputs)
             throws InterruptedException, IOException, SQLException {
-        try (PrintWriter encodedWriter = getDiffWriter(arguments)) {
+        try (Writer encodedWriter = getDiffWriter(arguments, outputs)) {
             var diff = new PgDiffCli(arguments);
             String text;
             try {
@@ -163,14 +167,14 @@ public final class Application {
                     String msg = Messages.Main_danger_statements.formatted(dangerStmt);
                     writeToConsole(msg);
                     if (encodedWriter != null) {
-                        encodedWriter.println("-- " + msg); //$NON-NLS-1$
+                        encodedWriter.append("-- ").append(msg).append('\n'); //$NON-NLS-1$
                     }
                     return false;
                 }
             }
 
             if (encodedWriter != null) {
-                encodedWriter.println(text);
+                encodedWriter.append(text).append('\n');
             }
 
             String url = arguments.getRunOnDb();
@@ -190,9 +194,9 @@ public final class Application {
         return true;
     }
 
-    private static boolean batchDiff(CliArgs arguments)
+    private static boolean batchDiff(CliArgs arguments, OutputFiles.Opener outputs)
             throws CmdLineException, InterruptedException, IOException {
-        var batch = new PgBatchDiffCli(arguments);
+        var batch = new PgBatchDiffCli(arguments, outputs);
         try {
             return batch.run();
         } catch (IllegalStateException ex) {
@@ -201,10 +205,10 @@ public final class Application {
         }
     }
 
-    private static PrintWriter getDiffWriter(CliArgs arguments)
-            throws FileNotFoundException, UnsupportedEncodingException {
+    private static Writer getDiffWriter(CliArgs arguments, OutputFiles.Opener outputs)
+            throws IOException {
         String outFile = arguments.getOutputTarget();
-        return outFile == null ? null : new UnixPrintWriter(outFile, arguments.getOutCharsetName());
+        return outFile == null ? null : OutputFiles.open(outputs, outFile, arguments.getOutCharsetName());
     }
 
     private static boolean parse(CliArgs arguments) throws IOException, InterruptedException {
@@ -226,7 +230,8 @@ public final class Application {
         return true;
     }
 
-    private static boolean graph(CliArgs arguments) throws IOException, InterruptedException {
+    private static boolean graph(CliArgs arguments, OutputFiles.Opener outputs)
+            throws IOException, InterruptedException {
         var diff = new PgDiffCli(arguments);
         List<String> dependencies;
         // the try covers the load, not just the construction of its loader:
@@ -241,9 +246,14 @@ public final class Application {
             return false;
         }
 
-        try (PrintWriter pw = getDiffWriter(arguments)) {
-            Consumer<String> consumer = pw != null ? pw::println : Application::writeToConsole;
-            dependencies.forEach(consumer);
+        try (Writer writer = getDiffWriter(arguments, outputs)) {
+            for (String dependency : dependencies) {
+                if (writer == null) {
+                    writeToConsole(dependency);
+                } else {
+                    writer.append(dependency).append('\n');
+                }
+            }
         }
 
         LOG.info(Messages.Main_log_succes_finish);

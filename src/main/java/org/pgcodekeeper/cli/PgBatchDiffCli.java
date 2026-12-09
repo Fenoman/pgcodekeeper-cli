@@ -24,12 +24,11 @@ import org.pgcodekeeper.core.database.api.loader.ComparisonLoaderFactories;
 import org.pgcodekeeper.core.dependencieslist.DependenciesReader;
 import org.pgcodekeeper.core.model.graph.DepcyResolver.DepcyGraphs;
 import org.pgcodekeeper.core.utils.PhaseTimer;
-import org.pgcodekeeper.core.utils.UnixPrintWriter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
-import java.io.PrintWriter;
+import java.io.Writer;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
@@ -58,10 +57,19 @@ public final class PgBatchDiffCli {
     private static final Logger LOG = LoggerFactory.getLogger(PgBatchDiffCli.class);
 
     private final CliArgs cliArgs;
+    private final OutputFiles.Opener outputs;
     private List<Object> loadErrors = List.of();
 
     public PgBatchDiffCli(CliArgs cliArgs) {
+        this(cliArgs, OutputFiles.FILES);
+    }
+
+    /**
+     * @param outputs opens the output files
+     */
+    PgBatchDiffCli(CliArgs cliArgs, OutputFiles.Opener outputs) {
         this.cliArgs = cliArgs;
+        this.outputs = outputs;
     }
 
     public List<Object> getErrors() {
@@ -239,10 +247,10 @@ public final class PgBatchDiffCli {
                         baseArgs.getTargetLibsWithoutPriv()));
     }
 
-    private static void writeOutput(CliArgs outputArgs, String text) throws IOException {
-        try (PrintWriter writer = new UnixPrintWriter(
+    private void writeOutput(CliArgs outputArgs, String text) throws IOException {
+        try (Writer writer = OutputFiles.open(outputs,
                 outputArgs.getOutputTarget(), outputArgs.getOutCharsetName())) {
-            writer.println(text);
+            writer.append(text).append('\n');
         }
     }
 
