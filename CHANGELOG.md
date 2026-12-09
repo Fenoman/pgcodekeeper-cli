@@ -11,7 +11,18 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Changed
 
+- Core update: `--mode PARSE` fails when a project file cannot be written
+  instead of leaving a truncated file and exiting 0, and a failed
+  `--update-project` rolls back.
+
 ### Fixed
+
+- A run that writes its result with `-o` now fails when the file cannot be
+  written. The diff, graph and batch modes kept a failed write or close to
+  themselves, so a full disk, a quota or a network file system failing on close
+  left a truncated migration script behind a run that exited 0. Now the diff and
+  graph modes exit 1 with the error on the error stream, and a batch output is
+  reported as failed. On a disk with room the written bytes are unchanged.
 
 ## [15.6.1-neo1] - 2026-12-08
 
