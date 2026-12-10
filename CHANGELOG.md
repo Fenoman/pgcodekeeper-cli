@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - Core update: `--mode PARSE` fails when a project file cannot be written
   instead of leaving a truncated file and exiting 0, and a failed
   `--update-project` rolls back.
+- Core update: the project and database models take less memory. Privileges,
+  dependencies and column options are created when the first entry is added,
+  and the body of a PostgreSQL function or procedure is kept as UTF-8 text.
 
 ### Fixed
 
