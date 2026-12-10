@@ -187,6 +187,7 @@ public final class Application {
                 PgCodeKeeperApi.runSQL(arguments.getProvider(), "CLI", text, url, arguments);
             } else if (encodedWriter == null) {
                 writeToConsole(text);
+                checkConsole();
             }
         }
 
@@ -254,6 +255,9 @@ public final class Application {
                     writer.append(dependency).append('\n');
                 }
             }
+            if (writer == null) {
+                checkConsole();
+            }
         }
 
         LOG.info(Messages.Main_log_succes_finish);
@@ -290,6 +294,17 @@ public final class Application {
 
     private static void writeToConsole(String message) {
         System.out.println(message);
+    }
+
+    /**
+     * Fails a run whose result could not be printed. {@link java.io.PrintStream}
+     * keeps write failures to itself, and a redirected standard output is a
+     * result file just like {@code -o}.
+     */
+    private static void checkConsole() throws IOException {
+        if (System.out.checkError()) {
+            throw new IOException(Messages.Main_console_write_failed);
+        }
     }
 
     private static void writeMessage(Object message) {

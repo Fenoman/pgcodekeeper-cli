@@ -138,6 +138,7 @@ public class Messages {
     public static String CliArgs_using_off;
     public static String CliArgs_Version;
     public static String Main_cach_clear;
+    public static String Main_console_write_failed;
     public static String Main_danger_statements;
     public static String Main_log_apply_migration_script;
     public static String CliArgs_deps_file;

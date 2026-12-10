@@ -24,6 +24,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   graph modes exit 1 with the error on the error stream, and a batch output is
   reported as failed. On a disk with room the written bytes are unchanged.
 
+- A diff or graph run without `-o` now fails when its result cannot be written
+  to the standard output. A redirect such as `> file` onto a full disk left a
+  truncated script behind a run that exited 0. Now the run exits 1 and names
+  the failure on the error stream.
+
 ## [15.6.1-neo1] - 2026-12-08
 
 ### Added
