@@ -8,7 +8,7 @@ on:
 env:
   # single source of truth for the matching pgcodekeeper-core commit;
   # README build instructions read this value instead of repeating it
-  CORE_REF: 176a970ca3fb8f37241ff6e9b791082141a25a00
+  CORE_REF: 62d98ebed5986ab2308454a0071cbc6a2e014a6a
 
 jobs:
   build:

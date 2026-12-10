@@ -29,11 +29,11 @@
     <properties>
         <!-- Downstream CLI release identity: the fat jar, distribution zip name, and
              reported version all carry it. Bump for each downstream CLI release. -->
-        <cli.version>15.6.1-neo1</cli.version>
+        <cli.version>15.6.1-neo2</cli.version>
         <!-- Keep the Core coordinate distinct from the stock release. The identity test
              fails the build if Maven resolves an upstream artifact without the packed
              PostgreSQL catalog cache. -->
-        <codekeeper.version>15.6.1-neo1</codekeeper.version>
+        <codekeeper.version>15.6.1-neo2</codekeeper.version>
 
         <java.version>17</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
